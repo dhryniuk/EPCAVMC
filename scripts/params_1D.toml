@@ -1,0 +1,35 @@
+# Representative parameters for 1D_gas.jl (units: ħ = m = ω = 1)
+
+[system]
+N     = 1000       # overridden by the 2nd command-line argument
+g     = 0.00866    # overridden by the 3rd command-line argument
+omega = 1.0
+h_bar = 1.0
+mu    = 0.5        # reduced mass m/2
+
+[sampler]
+M                = 500
+sample_every     = 1000
+max_sample_every = 1000
+burn_in          = 50
+
+[optim]
+step_size = 0.5
+eta       = 0.01
+lambda    = 1e-3
+nu_guess  = 0.5    # multiplied by g/(ħω a_ho) at runtime
+num_iters = 50
+
+[interp]
+cutoff     = 1e-3
+interp_max = 100.0
+N_interp   = 10000
+
+[aux]
+tau_0       = 1.5  # autocorrelation threshold
+grid_points = 100  # OBDM grid points on each side of x = 0
+
+[measure]
+M_factor = 10      # measurement draws M_factor * M samples per MPI rank
+nbins    = 50      # histogram bins
+g2_max   = 0.5     # R_max = r_max of the g₂(R, r) histogram

@@ -1,0 +1,36 @@
+# Representative parameters for 3D_gas_iso.jl (units: ħ = m = ω = 1)
+
+[system]
+N     = 10         # overridden by the 2nd command-line argument
+a_s   = 0.00433    # overridden by the 3rd command-line argument
+omega = 1.0
+h_bar = 1.0
+mu    = 0.5        # reduced mass m/2
+
+[sampler]
+M                = 200
+sample_every     = 1000
+max_sample_every = 1000
+burn_in          = 20
+
+[optim]
+step_size = 2.5
+eta       = 0.5
+lambda    = 1e-3
+nu_guess  = 0.5    # multiplied by a_s/a_ho at runtime
+num_iters = 50
+
+[interp]
+cutoff     = 1e-3
+interp_max = 100.0
+N_interp   = 10000
+
+[aux]
+tau_0       = 1.2  # autocorrelation threshold
+grid_points = 100  # radial OBDM shells
+
+[measure]
+M_factor        = 5    # measurement draws M_factor * M samples per MPI rank
+nbins           = 50   # histogram bins
+lmax            = 8    # highest partial wave in the OBDM
+angular_samples = 1    # random directions per OBDM grid point

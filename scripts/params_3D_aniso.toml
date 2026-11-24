@@ -1,0 +1,39 @@
+# Representative parameters for 3D_gas_aniso.jl: cigar-shaped trap, ωz = 2^-6 ω⊥ (units: ħ = m = 1)
+
+ansatz = "3aniso"  # "3aniso": θ = [α, β⊥, β_z] (needs omegax = omegay), "4aniso": θ = [α, β_x, β_y, β_z]
+
+[system]
+N      = 1000      # overridden by the 2nd command-line argument
+a_s    = 0.27712   # overridden by the 3rd command-line argument
+omega  = 1.0
+omegax = 1.0
+omegay = 1.0
+omegaz = 0.015625
+h_bar  = 1.0
+mu     = 0.5       # reduced mass m/2
+
+[sampler]
+M                = 200
+sample_every     = 1000
+max_sample_every = 1000
+burn_in          = 20
+
+[optim]
+step_size = 1.0
+eta       = 0.1
+lambda    = 1e-3
+nu_guess  = 0.5    # multiplied by a_s/a_ho at runtime
+num_iters = 200
+
+[interp]
+cutoff     = 1e-3
+interp_max = 100.0
+N_interp   = 10000
+
+[aux]
+tau_0       = 1.2  # autocorrelation threshold
+grid_points = 100
+
+[measure]
+M_factor = 1       # measurement draws M_factor * M samples per MPI rank
+nbins    = 100     # histogram bins
