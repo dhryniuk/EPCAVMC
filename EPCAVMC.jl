@@ -37,7 +37,7 @@ include("samplers/autocorrelation.jl")
 
 # Observables
 include("observables/OBDM_1D.jl")
-include("observables/OBDM_3D.jl")
+include("observables/OBDM_3D_iso.jl")
 include("observables/observables.jl")
 
 end

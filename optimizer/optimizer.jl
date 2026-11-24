@@ -53,10 +53,7 @@ mutable struct Opt3D_3Aniso{T} <: Opt3D_Aniso
     U_itp::UInterp{T}
     X_last::Union{Matrix{Float64}, Nothing}
 
-    function Opt3D_3Aniso(θ::Vector{Float64}, params::Parameters,
-                           mpi_cache::MPI_cache, ν::Float64,
-                           U_itp::UInterp{T},
-                           X_last::Union{Matrix{Float64}, Nothing}) where {T}
+    function Opt3D_3Aniso(θ::Vector{Float64}, params::Parameters, mpi_cache::MPI_cache, ν::Float64, U_itp::UInterp{T}, X_last::Union{Matrix{Float64}, Nothing}) where {T}
         length(θ) == 3 || throw(ArgumentError(
             "Opt3D_3Aniso requires θ = [α, β⊥, β_z]",
         ))

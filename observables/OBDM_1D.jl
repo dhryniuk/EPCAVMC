@@ -1,7 +1,7 @@
 """
-Return ψ(R with particle `j` moved to `xp`)/ψ(R), updating only the CM term and the pairs containing `j`.
+Return log[ψ(R with particle `j` moved to `xp`)/ψ(R)], updating only the CM term and the pairs containing `j`.
 """
-function _ψ_ratio_fast(R::Vector{Float64}, j::Int, xp::Float64, θ::Vector{Float64}, U_itp::UInterp, params::Parameters)
+function _log_ψ_ratio_fast(R::Vector{Float64}, j::Int, xp::Float64, θ::Vector{Float64}, U_itp::UInterp, params::Parameters)
     @inbounds @fastmath begin
         α, β = θ
         N = params.system.N
@@ -47,9 +47,12 @@ function _ψ_ratio_fast(R::Vector{Float64}, j::Int, xp::Float64, θ::Vector{Floa
         end
 
         Δlog_sq = Δlog_CM_sq + Δlog_J_sq
-        return exp(0.5 * Δlog_sq)
+        return 0.5 * Δlog_sq
     end
 end
+
+"""Return ψ(R with particle `j` moved to `xp`)/ψ(R)."""
+_ψ_ratio_fast(R::Vector{Float64}, j::Int, xp::Float64, θ::Vector{Float64}, U_itp::UInterp, params::Parameters) = exp(_log_ψ_ratio_fast(R, j, xp, θ, U_itp, params))
 
 """
 Fill `ρ` with the OBDM estimate of one sample: each particle, binned to its nearest grid point (row), is
@@ -80,20 +83,50 @@ function _per_sample_ρ!(R::Vector{Float64}, grid::Vector{Float64}, θ::Vector{F
 end
 
 """
-Estimate the OBDM ρ(x, x') on `grid` from `samples` (one row per sample). With `comm`, pool the samples of
-all ranks; without it (no MPI), use only the local ones. The result is symmetrised and normalised per
-unit length.
+Add the conditional-orbital OBDM estimate of one sample to `ρ`: for each particle `j`, the wavefunction with
+`j` moved over the grid (others fixed), normalised on the grid, u_j = ψ_j/‖ψ_j‖, contributes u_j u_jᵀ.
+Uses the identity ρ(x,x')/N = ⟨φ_j(x)φ_j(x')⟩ with φ_j the normalised conditional orbital.
+`W` is a (length(grid) × N) work matrix.
 """
-function full_ρ(samples::Matrix{Float64}, grid::Vector{Float64}, θ::Vector{Float64}, U_itp::UInterp, params::Parameters,
-                  comm::Union{MPI.Comm, Nothing}=nothing)
+function _per_sample_ρ_conditional!(R::Vector{Float64}, grid::Vector{Float64}, θ::Vector{Float64}, U_itp::UInterp, params::Parameters, ρ::Matrix{Float64}, W::Matrix{Float64})
+    for j in eachindex(R)
+        u = view(W, :, j)
+        for ip in eachindex(grid)
+            u[ip] = _log_ψ_ratio_fast(R, j, grid[ip], θ, U_itp, params)
+        end
+        u .= exp.(u .- maximum(u))      # shift avoids overflow; the constant drops out on normalisation
+        u ./= sqrt(sum(abs2, u))
+    end
+    mul!(ρ, W, W', 1.0, 1.0)            # ρ += Σ_j u_j u_jᵀ
+    return ρ
+end
+
+"""
+Estimate the OBDM ρ(x, x') on the uniform `grid` from `samples` (one row per sample). With `comm`, pool the
+samples of all ranks; without it (no MPI), use only the local ones. The result is symmetrised and normalised
+per unit length, so that Σ_x ρ(x,x)Δx = N.
+
+`estimator = :conditional` (default) averages the normalised conditional orbitals φ_j(x)φ_j(x'); `:ratio` is
+the McMillan estimator Σ_j δ(x-x_j) ψ_j(x')/ψ(R), binned to the grid. Both cost N² × length(grid) wavefunction
+updates per sample; the conditional one has a far smaller variance (it is the ratio estimator with the
+position of the moved particle integrated out) and needs no binning of x_j. The grid must cover the cloud.
+"""
+function full_ρ(samples::Matrix{Float64}, grid::Vector{Float64}, θ::Vector{Float64}, U_itp::UInterp, params::Parameters, comm::Union{MPI.Comm, Nothing}=nothing; estimator::Symbol=:conditional)
+    estimator in (:conditional, :ratio) || throw(ArgumentError("estimator must be :conditional or :ratio"))
     M  = size(samples, 1)
     ng = length(grid)
 
     ρ = zeros(Float64, ng, ng)
-    ρ_temp = zeros(Float64, ng, ng)
-    for k in 1:M
-        R = samples[k, :]
-        ρ .+= _per_sample_ρ!(R, grid, θ, U_itp, params, ρ_temp)
+    if estimator == :conditional
+        W = zeros(Float64, ng, size(samples, 2))
+        for k in 1:M
+            _per_sample_ρ_conditional!(samples[k, :], grid, θ, U_itp, params, ρ, W)
+        end
+    else
+        ρ_temp = zeros(Float64, ng, ng)
+        for k in 1:M
+            ρ .+= _per_sample_ρ!(samples[k, :], grid, θ, U_itp, params, ρ_temp)
+        end
     end
 
     ρ = _sum_over_ranks(ρ, comm)

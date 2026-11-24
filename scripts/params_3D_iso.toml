@@ -1,7 +1,7 @@
 # Representative parameters for 3D_gas_iso.jl (units: ħ = m = ω = 1)
 
 [system]
-N     = 10         # overridden by the 2nd command-line argument
+N     = 100         # overridden by the 2nd command-line argument
 a_s   = 0.00433    # overridden by the 3rd command-line argument
 omega = 1.0
 h_bar = 1.0

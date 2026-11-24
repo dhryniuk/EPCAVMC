@@ -3,7 +3,7 @@
 ansatz = "3aniso"  # "3aniso": θ = [α, β⊥, β_z] (needs omegax = omegay), "4aniso": θ = [α, β_x, β_y, β_z]
 
 [system]
-N      = 1000      # overridden by the 2nd command-line argument
+N      = 100      # overridden by the 2nd command-line argument
 a_s    = 0.27712   # overridden by the 3rd command-line argument
 omega  = 1.0
 omegax = 1.0

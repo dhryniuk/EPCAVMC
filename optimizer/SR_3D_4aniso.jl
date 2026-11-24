@@ -1,5 +1,4 @@
-function _SR_radial_aniso!(X_init::Array{Float64}, opt::Opt3D_Aniso,
-                           α::Float64; λ_rel::Float64=1e-3)
+function _SR_radial_aniso!(X_init::Array{Float64}, opt::Opt3D_Aniso, α::Float64; λ_rel::Float64=1e-3)
     θ = opt.θ
     ν = opt.ν
     params = opt.params
@@ -81,8 +80,7 @@ function _SR_radial_aniso!(X_init::Array{Float64}, opt::Opt3D_Aniso,
     end
 end
 
-function SR!(X_init::Array{Float64}, opt::Opt3D_4Aniso;
-             λ_rel::Float64=1e-3)
+function SR!(X_init::Array{Float64}, opt::Opt3D_4Aniso; λ_rel::Float64=1e-3)
     α, _, _, _ = _unpack_4aniso(opt.θ)
     return _SR_radial_aniso!(X_init, opt, α; λ_rel=λ_rel)
 end

@@ -1,8 +1,4 @@
-function _metropolis_step_single_radial_aniso!(
-    X::Matrix{Float64}, X_prop::Matrix{Float64}, log_ψ::Float64,
-    α::Float64, βx::Float64, βy::Float64, βz::Float64,
-    opt::Opt3D_Aniso,
-)
+function _metropolis_step_single_radial_aniso!(X::Matrix{Float64}, X_prop::Matrix{Float64}, log_ψ::Float64, α::Float64, βx::Float64, βy::Float64, βz::Float64, opt::Opt3D_Aniso)
     U_itp = opt.U_itp
     params = opt.params
 
@@ -79,8 +75,7 @@ function _metropolis_step_single_radial_aniso!(
     return 0, log_ψ
 end
 
-function metropolis_step_single!(X::Matrix{Float64}, X_prop::Matrix{Float64},
-                                 log_ψ::Float64, opt::Opt3D_4Aniso)
+function metropolis_step_single!(X::Matrix{Float64}, X_prop::Matrix{Float64}, log_ψ::Float64, opt::Opt3D_4Aniso)
     α, βx, βy, βz = _unpack_4aniso(opt.θ)
     return _metropolis_step_single_radial_aniso!(
         X, X_prop, log_ψ, α, βx, βy, βz, opt,

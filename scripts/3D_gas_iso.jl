@@ -86,37 +86,10 @@ params = Parameters(
 
 # θ = [α, β]
 θ_init = [0.8, 2.0/N]
-θ      = copy(θ_init)
-iter   = 1
-X_last = nothing
 
 filename = "vmc_3D_N$(N)_as$(a_s)"
 
-# Only rank 0 makes the filesystem decision
-restart = MPI.Bcast(mpi_cache.rank == 0 && isdir(filename), 0, mpi_cache.comm)
-if mpi_cache.rank == 0 && !restart
-    mkdir(filename)
-end
-MPI.Barrier(mpi_cache.comm)
-cd(filename)
-
-if restart
-    data   = read_optimization_data(filename)
-    params = data.params
-    params.optim.ν_guess = ν_guess      # not stored in the HDF5 file
-    iter   = params.optim.iter
-    if iter > 1
-        θ      = vec(data.iterations["theta"][iter-1, :])
-        X_last = data.X_init
-        length(θ) == length(θ_init) || error("Restart file does not contain $(length(θ_init)) parameters.")
-        mpi_cache.rank == 0 && println("Restarting from iteration ", iter-1, ", θ = ", θ)
-    else
-        mpi_cache.rank == 0 && println("No completed iterations found, starting fresh.")
-    end
-elseif mpi_cache.rank == 0
-    prepare_optimization_data(filename, num_iters, params, mpi_cache; nparams=length(θ_init))
-end
-MPI.Barrier(mpi_cache.comm)
+params, θ, iter, X_last = setup_run(filename, params, θ_init, mpi_cache)
 
 
 ### --- OPTIMISATION --- ###
@@ -140,10 +113,10 @@ opt.params.sampler.M = M_factor * opt.params.sampler.M
 mpi_cache.rank == 0 && println("Energy: ", E_avg/N, " ± ", E_std/N)
 
 # Partial-wave OBDM on radial shells spanning all sampled positions
-r_max  = MPI.Allreduce(maximum(sqrt.(sum(X_samples.^2, dims=2))), MPI.MAX, mpi_cache.comm)
-r_grid = radial_shell_grid(r_max, grid_points)
+r_max = MPI.Allreduce(maximum(sqrt.(sum(X_samples.^2, dims=2))), MPI.MAX, mpi_cache.comm)
 
-@time obdm = full_ρ_3D(X_samples, r_grid, opt; lmax=lmax, angular_samples=angular_samples)
+@time obdm = full_ρ_3D(X_samples, r_max, grid_points, opt; lmax=lmax, angular_samples=angular_samples)
+r_grid = obdm.grid
 
 if histograms
     @time r_n, n = condensate_hist(X_samples, mpi_cache.comm; nbins=nbins, normalize=true)

@@ -1,7 +1,6 @@
-export prepare_optimization_data, prepare_measurement_data, read_optimization_data, read_measurement_data
+export prepare_optimization_data, prepare_measurement_data, read_optimization_data, read_measurement_data, setup_run
 
-function prepare_optimization_data(filename::String, num_iters::Int, params::Parameters,
-                                   mpi_cache::MPI_cache; nparams::Int=2)
+function prepare_optimization_data(filename::String, num_iters::Int, params::Parameters, mpi_cache::MPI_cache; nparams::Int=2)
     nparams > 0 || throw(ArgumentError("nparams must be positive"))
     h5open("optimization_$filename.h5", "w") do fid
         g = create_group(fid, "iterations")
@@ -175,4 +174,47 @@ function read_measurement_data(filename::String)
     end
 
     return (histograms = histograms, measurements = measurements)
+end
+
+"""
+    setup_run(filename, params, θ_init, mpi_cache) -> (params, θ, iter, X_last)
+
+Create the run directory `filename` and `cd` into it. If the directory already exists, restart from
+the last completed iteration in its `optimization_<filename>.h5`: the parameters, θ and walker
+positions are then read from that file, except `ν_guess`, which is kept from `params`. On a fresh
+start, `params` and `θ_init` are returned unchanged and the HDF5 file is created. Call on every rank.
+"""
+function setup_run(filename::String, params::Parameters, θ_init::Vector{Float64}, mpi_cache::MPI_cache)
+    θ      = copy(θ_init)
+    iter   = 1
+    X_last = nothing
+
+    # Only rank 0 makes the filesystem decision
+    restart = MPI.Bcast(mpi_cache.rank == 0 && isdir(filename), 0, mpi_cache.comm)
+    if mpi_cache.rank == 0 && !restart
+        mkdir(filename)
+    end
+    MPI.Barrier(mpi_cache.comm)
+    cd(filename)
+
+    if restart
+        ν_guess = params.optim.ν_guess      # not stored in the HDF5 file
+        data    = read_optimization_data(filename)
+        params  = data.params
+        params.optim.ν_guess = ν_guess
+        iter    = params.optim.iter
+        if iter > 1
+            θ      = vec(data.iterations["theta"][iter-1, :])
+            X_last = data.X_init
+            length(θ) == length(θ_init) || error("Restart file does not contain $(length(θ_init)) parameters.")
+            mpi_cache.rank == 0 && println("Restarting from iteration ", iter-1, ", θ = ", θ)
+        else
+            mpi_cache.rank == 0 && println("No completed iterations found, starting fresh.")
+        end
+    elseif mpi_cache.rank == 0
+        prepare_optimization_data(filename, params.optim.num_iters, params, mpi_cache; nparams=length(θ_init))
+    end
+    MPI.Barrier(mpi_cache.comm)
+
+    return params, θ, iter, X_last
 end

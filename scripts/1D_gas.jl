@@ -82,37 +82,10 @@ params = Parameters(
 
 # θ = [α, β]
 θ_init = [1.0, 2.0/N]
-θ      = copy(θ_init)
-iter   = 1
-X_last = nothing
 
 filename = "vmc_1D_N$(N)_g$(g)"
 
-# Only rank 0 makes the filesystem decision
-restart = MPI.Bcast(mpi_cache.rank == 0 && isdir(filename), 0, mpi_cache.comm)
-if mpi_cache.rank == 0 && !restart
-    mkdir(filename)
-end
-MPI.Barrier(mpi_cache.comm)
-cd(filename)
-
-if restart
-    data   = read_optimization_data(filename)
-    params = data.params
-    params.optim.ν_guess = ν_guess      # not stored in the HDF5 file
-    iter   = params.optim.iter
-    if iter > 1
-        θ      = vec(data.iterations["theta"][iter-1, :])
-        X_last = data.X_init
-        length(θ) == length(θ_init) || error("Restart file does not contain $(length(θ_init)) parameters.")
-        mpi_cache.rank == 0 && println("Restarting from iteration ", iter-1, ", θ = ", θ)
-    else
-        mpi_cache.rank == 0 && println("No completed iterations found, starting fresh.")
-    end
-elseif mpi_cache.rank == 0
-    prepare_optimization_data(filename, num_iters, params, mpi_cache; nparams=length(θ_init))
-end
-MPI.Barrier(mpi_cache.comm)
+params, θ, iter, X_last = setup_run(filename, params, θ_init, mpi_cache)
 
 
 ### --- OPTIMISATION --- ###

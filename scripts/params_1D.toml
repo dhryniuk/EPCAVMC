@@ -1,7 +1,7 @@
 # Representative parameters for 1D_gas.jl (units: ħ = m = ω = 1)
 
 [system]
-N     = 1000       # overridden by the 2nd command-line argument
+N     = 100       # overridden by the 2nd command-line argument
 g     = 0.00866    # overridden by the 3rd command-line argument
 omega = 1.0
 h_bar = 1.0

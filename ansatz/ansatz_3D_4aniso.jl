@@ -38,9 +38,7 @@ function ν_contact_condition!(opt::Opt3D_4Aniso)
     opt.ν = _hard_sphere_BC_4aniso!(opt.θ, opt.params)
 end
 
-function _log_ψ_sq_radial_aniso(X::Matrix{Float64}, α::Float64,
-                                    βx::Float64, βy::Float64, βz::Float64,
-                                    opt::Opt3D_Aniso)
+function _log_ψ_sq_radial_aniso(X::Matrix{Float64}, α::Float64, βx::Float64, βy::Float64, βz::Float64, opt::Opt3D_Aniso)
     params = opt.params
     U_itp = opt.U_itp
 
@@ -86,8 +84,7 @@ function log_ψ_sq(X::Matrix{Float64}, opt::Opt3D_4Aniso)
     return _log_ψ_sq_radial_aniso(X, α, βx, βy, βz, opt)
 end
 
-function _log_grad_ψ_radial_aniso(X::Matrix{Float64}, α::Float64,
-                                opt::Opt3D_Aniso)
+function _log_grad_ψ_radial_aniso(X::Matrix{Float64}, α::Float64, opt::Opt3D_Aniso)
     ν = opt.ν
     U_itp = opt.U_itp
     params = opt.params

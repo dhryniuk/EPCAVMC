@@ -1,6 +1,4 @@
-function _local_energy_radial_aniso(X::Matrix{Float64}, α::Float64,
-                                    βx::Float64, βy::Float64, βz::Float64,
-                                    opt::Opt3D_Aniso)
+function _local_energy_radial_aniso(X::Matrix{Float64}, α::Float64, βx::Float64, βy::Float64, βz::Float64, opt::Opt3D_Aniso)
     ν = opt.ν
     U_itp = opt.U_itp
     params = opt.params
