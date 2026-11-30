@@ -22,7 +22,7 @@ correlates each pair through a Tricomi confluent hypergeometric function U(a, b,
 **1D**, with variational parameters θ = [α, β]:
 
 ```math
-\Psi = e^{-N m\omega R^2/2\hbar} \prod_{i<j} U\!\left(-\nu, \tfrac12, \frac{\alpha^2 x_{ij}^2}{a_0^2}\right) e^{-\beta x_{ij}^2/2a_0^2},
+\Psi = e^{-N m\omega R^2/2\hbar} \prod_{i \lt j} U\left(-\nu, \tfrac{1}{2}, \frac{\alpha^2 x_{ij}^2}{a_0^2}\right) e^{-\beta x_{ij}^2/2a_0^2},
 ```
 
 where ν follows from the contact condition α Γ(1/2 − ν)/Γ(−ν) = −g/(2ħω a_0).
