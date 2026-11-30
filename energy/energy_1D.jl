@@ -57,6 +57,9 @@ function local_energy(X::Vector{Float64}, opt::Opt1D, ν::Float64)
     return T + V_trap + E_CM
 end
 
+"""
+Return the local energy Hψ/ψ at `X`: the total energy, not per particle.
+"""
 function local_energy(X::Vector{Float64}, opt::Opt1D)
     θ = opt.θ; ν = opt.ν; U_itp = opt.U_itp; params = opt.params
 

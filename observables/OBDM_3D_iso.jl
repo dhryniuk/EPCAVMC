@@ -2,11 +2,8 @@ export PartialWaveOBDM3D, PartialWaveSpectrum3D, full_ρ_3D, partial_wave_spectr
 
 """
 Radial partial-wave representation of the OBDM of an isotropic 3D trap, on uniform radial shells
-with centres `grid` and volumes `shell_volumes`.
-
-`ρ_l[:, :, l+1]` stores `ρ_l(r,r')/(4π)`. Diagonalising `D * ρ_l[:, :, l+1] * D` with
-`D = Diagonal(sqrt.(shell_volumes))` gives the occupation numbers of one magnetic sublevel of
-angular momentum `l`, which is `2l+1`-fold degenerate.
+with centres `grid` and volumes `shell_volumes`. `ρ_l[:, :, l+1]` stores `ρ_l(r,r')/(4π)`; the eigenvalues
+of D ρ_l D, D = Diagonal(√shell_volumes), are the occupations of one magnetic sublevel (degeneracy 2l+1).
 """
 struct PartialWaveOBDM3D
     grid::Vector{Float64}
@@ -136,8 +133,8 @@ end
 Estimate the partial-wave blocks `0 <= l <= lmax` of the isotropic 3D OBDM on `n_shells` uniform
 radial shells spanning `0 <= r <= r_max`, pooling the samples of all MPI ranks.
 
-The same wavefunction ratios are reused for every `l`. The blocks hold the occupations of a single
-`m` sublevel; multiply traces and spectral sums by `2l+1` when combining blocks.
+Ratio estimator with `angular_samples` random directions per particle and shell. Blocks are per `m`
+sublevel (degeneracy 2l+1).
 """
 function full_ρ_3D(samples::Array{Float64,3}, r_max::Real, n_shells::Int, opt::Opt3D_Iso; lmax::Int=8, angular_samples::Int=1)
     size(samples, 2) == 3 || throw(DimensionMismatch("3D samples must have shape (M, 3, N)"))
@@ -217,11 +214,7 @@ end
 """
 Compute normalised one-body correlation measures from a partial-wave spectrum.
 
-The raw Monte Carlo spectrum is projected onto the nearest non-negative spectrum with trace
-`particle_number`. This trace-constrained PSD projection removes paired positive/negative noise
-without the positive bias caused by clipping only the negative eigenvalues. Warnings flag a trace
-far from N or a large correction; they must still be checked when increasing `lmax`, the radial
-grid, and the angular sample count.
+The spectrum is first projected onto the nearest non-negative spectrum with trace `particle_number`.
 """
 function partial_wave_observables_3D(spectrum::PartialWaveSpectrum3D, particle_number::Integer; trace_rtol::Real=0.05, spectral_correction_rtol::Real=0.01)
     particle_number > 0 || throw(ArgumentError("particle_number must be positive"))

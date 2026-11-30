@@ -51,7 +51,9 @@ function _log_ψ_ratio_fast(R::Vector{Float64}, j::Int, xp::Float64, θ::Vector{
     end
 end
 
-"""Return ψ(R with particle `j` moved to `xp`)/ψ(R)."""
+"""
+Return ψ(R with particle `j` moved to `xp`)/ψ(R).
+"""
 _ψ_ratio_fast(R::Vector{Float64}, j::Int, xp::Float64, θ::Vector{Float64}, U_itp::UInterp, params::Parameters) = exp(_log_ψ_ratio_fast(R, j, xp, θ, U_itp, params))
 
 """
@@ -83,9 +85,7 @@ function _per_sample_ρ!(R::Vector{Float64}, grid::Vector{Float64}, θ::Vector{F
 end
 
 """
-Add the conditional-orbital OBDM estimate of one sample to `ρ`: for each particle `j`, the wavefunction with
-`j` moved over the grid (others fixed), normalised on the grid, u_j = ψ_j/‖ψ_j‖, contributes u_j u_jᵀ.
-Uses the identity ρ(x,x')/N = ⟨φ_j(x)φ_j(x')⟩ with φ_j the normalised conditional orbital.
+Add Σ_j u_j u_jᵀ to `ρ`, where u_j is the wavefunction with particle `j` moved over the grid, normalised.
 `W` is a (length(grid) × N) work matrix.
 """
 function _per_sample_ρ_conditional!(R::Vector{Float64}, grid::Vector{Float64}, θ::Vector{Float64}, U_itp::UInterp, params::Parameters, ρ::Matrix{Float64}, W::Matrix{Float64})
@@ -107,9 +107,7 @@ samples of all ranks; without it (no MPI), use only the local ones. The result i
 per unit length, so that Σ_x ρ(x,x)Δx = N.
 
 `estimator = :conditional` (default) averages the normalised conditional orbitals φ_j(x)φ_j(x'); `:ratio` is
-the McMillan estimator Σ_j δ(x-x_j) ψ_j(x')/ψ(R), binned to the grid. Both cost N² × length(grid) wavefunction
-updates per sample; the conditional one has a far smaller variance (it is the ratio estimator with the
-position of the moved particle integrated out) and needs no binning of x_j. The grid must cover the cloud.
+Σ_j δ(x-x_j) ψ_j(x')/ψ(R), binned to the grid.
 """
 function full_ρ(samples::Matrix{Float64}, grid::Vector{Float64}, θ::Vector{Float64}, U_itp::UInterp, params::Parameters, comm::Union{MPI.Comm, Nothing}=nothing; estimator::Symbol=:conditional)
     estimator in (:conditional, :ratio) || throw(ArgumentError("estimator must be :conditional or :ratio"))

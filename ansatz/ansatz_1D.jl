@@ -17,6 +17,10 @@ function _Busch_1D(θ::Vector{Float64}, params::Parameters)
     return ν
 end
 
+"""
+Set `opt.ν` from the contact condition for the current θ: the Busch condition in 1D, the hard-sphere
+node in 3D (which also updates the contact values in `opt.params`).
+"""
 function ν_contact_condition!(opt::Opt1D)
     opt.ν = _Busch_1D(opt.θ, opt.params)
 end
@@ -52,6 +56,9 @@ function log_ψ_sq(X::Vector{Float64}, ν::Float64, opt::Opt1D)
     return log_ψ_CM + log_ψ_J_sq
 end
 
+"""
+Return log|ψ(X)|², unnormalised, for the positions `X` (N values in 1D, 3 × N in 3D).
+"""
 function log_ψ_sq(X::Vector{Float64}, opt::Opt1D)
     θ = opt.θ; ν = opt.ν; U_itp = opt.U_itp; params = opt.params
 
@@ -110,6 +117,10 @@ function log_grad_ψ(X::Vector{Float64}, ν::Float64, opt::Opt1D)
     return [grad_α, grad_β]
 end
 
+"""
+Return ∂ log ψ(X)/∂θ, the derivatives with respect to the variational parameters.
+For the Tricomi states, ν follows α through the contact condition.
+"""
 function log_grad_ψ(X::Vector{Float64}, opt::Opt1D)
     θ = opt.θ; ν = opt.ν; U_itp = opt.U_itp; params = opt.params
 

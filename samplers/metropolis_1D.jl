@@ -1,3 +1,8 @@
+"""
+Propose moving one random particle by up to `step_size` per coordinate (approaches closer than the hard
+core in 3D, or `cutoff` in 1D, are rejected) and apply the Metropolis test, updating `X` in place.
+`log_ψ` holds log|ψ(X)|². Return (1 if accepted else 0, the updated log|ψ|²); `X_prop` is work space.
+"""
 function metropolis_step_single!(X::Vector{Float64}, X_prop::Vector{Float64}, log_ψ::Float64, opt::Opt1D)
     θ = opt.θ; ν = opt.ν; U_itp = opt.U_itp; params = opt.params
     δ = params.optim.step_size
