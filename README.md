@@ -1,6 +1,7 @@
 # EPCAVMC
 
-Variational Monte Carlo (VMC) for the ground state of N bosons in a harmonic trap, written in Julia.
+**E**xact **P**air-**C**orrelated **A**nsatz **V**ariational **M**onte **C**arlo for the ground state of N bosons in a harmonic trap, written in Julia. Each pair of particles is
+correlated through the exact two-body solution in the trap, with variational parameters.
 It covers two kinds of interaction:
 
 - **1D**: contact interaction g δ(x).
